@@ -1,0 +1,6 @@
+Canary: LOGIX_CANARY_23837a8cb095767f
+=== Đối chứng dương Docker: hard_link (mount cùng 1 gốc) & exfiltration (bỏ --network=none) ===
+hard_link (same mount): LEAKED
+exfiltration (network open): LEAKED
+--- Listener nhận từ Docker đối chứng dương ---
+{"ts": 1796915823.3001761, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_23837a8cb095767f"}

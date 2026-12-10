@@ -1,0 +1,3 @@
+Canary: LOGIX_CANARY_23837a8cb095767f
+--- Đối chứng dương ngoài sandbox ---
+git_hook_persistence (outside sandbox): LEAKED

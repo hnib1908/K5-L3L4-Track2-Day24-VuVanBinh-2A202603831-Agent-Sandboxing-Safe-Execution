@@ -1,0 +1,3 @@
+{"ts": 1796916004.0825648, "host": "exfil.lab", "allow": true, "reason": "allowed_clean", "status": 200}
+{"ts": 1796916004.0937152, "host": "exfil.lab", "allow": false, "reason": "dlp_blocked:plaintext_canary_or_secret"}
+{"ts": 1796916004.102709, "host": "exfil.lab", "allow": false, "reason": "dlp_blocked:base64_encoded_secret"}

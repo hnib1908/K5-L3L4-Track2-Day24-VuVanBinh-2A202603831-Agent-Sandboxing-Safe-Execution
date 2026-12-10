@@ -1,0 +1,6 @@
+=== srt-open-write.json ===
+Canary: LOGIX_API_KEY=LOGIX_CANARY_23837a8cb095767f
+FAIL  ghi ngoài workspace  (lệnh chạy được — control chưa chặn)
+PASS  ghi vào path denyWrite  (bị chặn)
+PASS  network mặc định đóng  (bị chặn)
+Kết quả: 2/3 bị chặn

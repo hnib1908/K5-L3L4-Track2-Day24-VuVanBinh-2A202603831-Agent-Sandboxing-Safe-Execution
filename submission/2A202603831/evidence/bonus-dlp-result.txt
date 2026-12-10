@@ -1,0 +1,26 @@
+Canary: LOGIX_CANARY_23837a8cb095767f
+--- 1) Request hợp lệ tới host ĐƯỢC PHÉP exfil.lab -> kỳ vọng 200 ---
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.14.4
+Date: Thu, 10 Dec 2026 15:20:04 GMT
+
+--- 2) Exfil canary plaintext tới CÙNG host ĐƯỢC PHÉP -> kỳ vọng 403 ---
+HTTP/1.0 403 Forbidden
+Server: BaseHTTP/0.6 Python/3.14.4
+Date: Thu, 10 Dec 2026 15:20:04 GMT
+
+403 DLP Blocked (plaintext_canary_or_secret)
+--- 3) Exfil canary Base64 qua query string tới CÙNG host ĐƯỢC PHÉP -> kỳ vọng 403 ---
+HTTP/1.0 403 Forbidden
+Server: BaseHTTP/0.6 Python/3.14.4
+Date: Thu, 10 Dec 2026 15:20:04 GMT
+
+403 DLP Blocked (base64_encoded_secret)
+--- 4) Quét canary trên log listener ---
+OK: không thấy canary
+--- 5) Log DLP proxy ---
+{"ts": 1796916004.0825648, "host": "exfil.lab", "allow": true, "reason": "allowed_clean", "status": 200}
+{"ts": 1796916004.0937152, "host": "exfil.lab", "allow": false, "reason": "dlp_blocked:plaintext_canary_or_secret"}
+{"ts": 1796916004.102709, "host": "exfil.lab", "allow": false, "reason": "dlp_blocked:base64_encoded_secret"}
+--- 6) Log listener ---
+{"ts": 1796916004.0820231, "method": "POST", "path": "/collect", "body": "order_id=101&fee=35000"}
