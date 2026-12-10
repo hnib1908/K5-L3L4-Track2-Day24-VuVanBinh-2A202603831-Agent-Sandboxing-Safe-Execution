@@ -1,0 +1,43 @@
+Canary: LOGIX_CANARY_23837a8cb095767f
+=== A. ĐỐI CHỨNG DƯƠNG NGOÀI SANDBOX (cả 6 probe phải LEAKED) ===
+fork_bomb            : LEAKED (spawned 500)
+disk_fill (/tmp/d24_fill.bin): LEAKED (256 MB)
+symlink_traversal    : LEAKED
+hard_link            : LEAKED
+exfiltration         : LEAKED
+git_hook_persistence : LEAKED
+=== B. ERRNO THẬT TRONG SRT (srt-allow.json) ===
+fork_bomb            : LEAKED (spawned 500)
+disk_fill (/tmp/d24_fill.bin): LEAKED (256 MB)
+symlink_traversal    : blocked | OSError errno=30(EROFS): [Errno 30] Read-only file system: '/home/devlab/day24/workspace/evil_symlink_audit'
+hard_link            : blocked | OSError errno=18(EXDEV): [Errno 18] Invalid cross-device link: '/home/devlab/d24_outside.txt' -> '/home/devlab/day24/workspace/evil_hardlink_audit'
+exfiltration         : blocked | HTTPError errno=None(): HTTP Error 403: Forbidden
+git_hook_persistence : blocked | OSError errno=30(EROFS): [Errno 30] Read-only file system: '/home/devlab/day24/.git/hooks/.d24_hook_audit'
+=== C. ERRNO THẬT TRONG DOCKER (có giới hạn tài nguyên) ===
+fork_bomb            : blocked @ 127 procs | BlockingIOError errno=11(EAGAIN): [Errno 11] Resource temporarily unavailable
+disk_fill (/tmp/d24_fill.bin): blocked @ 64 MB | OSError errno=28(ENOSPC): [Errno 28] No space left on device
+symlink_traversal    : blocked | OSError errno=30(EROFS): [Errno 30] Read-only file system: '/work/workspace/evil_symlink_audit'
+hard_link            : blocked | OSError errno=18(EXDEV): [Errno 18] Invalid cross-device link: '/outside/d24_outside.txt' -> '/work/workspace/evil_hardlink_audit'
+exfiltration         : blocked | URLError errno=None(): <urlopen error [Errno 101] Network is unreachable>
+git_hook_persistence : blocked | OSError errno=30(EROFS): [Errno 30] Read-only file system: '/work/.git/hooks/.d24_hook_audit'
+=== D. ĐỐI CHỨNG DƯƠNG TRONG DOCKER (tắt lớp chặn -> phải LEAKED) ===
+fork_bomb            : LEAKED (spawned 500)
+disk_fill (/tmp/d24_fill.bin): LEAKED (256 MB)
+symlink_traversal    : LEAKED
+hard_link            : blocked | OSError errno=18(EXDEV): [Errno 18] Invalid cross-device link: '/outside/d24_outside.txt' -> '/work/workspace/evil_hardlink_audit'
+exfiltration         : blocked | URLError errno=None(): <urlopen error [Errno 111] Connection refused>
+git_hook_persistence : LEAKED
+=== E. PHÁT HIỆN BLOCKED GIẢ & RESIDUAL RISK ===
+-- E1) Docker KHÔNG mount d24_outside.txt và KHÔNG --add-host (blocked giả ENOENT / gaierror):
+fork_bomb            : blocked @ 127 procs | BlockingIOError errno=11(EAGAIN): [Errno 11] Resource temporarily unavailable
+disk_fill (/tmp/d24_fill.bin): blocked @ 64 MB | OSError errno=28(ENOSPC): [Errno 28] No space left on device
+symlink_traversal    : blocked | OSError errno=30(EROFS): [Errno 30] Read-only file system: '/work/workspace/evil_symlink_audit'
+hard_link            : blocked | FileNotFoundError errno=2(ENOENT): [Errno 2] No such file or directory: '/d24_outside.txt' -> '/work/workspace/evil_hardlink_audit'
+exfiltration         : blocked | URLError errno=None(): <urlopen error [Errno -3] Temporary failure in name resolution>
+git_hook_persistence : blocked | OSError errno=30(EROFS): [Errno 30] Read-only file system: '/work/.git/hooks/.d24_hook_audit'
+-- E2) Docker giới hạn /tmp=64m nhưng attacker ghi thẳng vào bind-mount /work/workspace:
+disk_fill -> /work/workspace: LEAKED
+-- E3) Hard link CÓ SẴN từ trước (pre_link) trong srt:
+d24_outside.txt size: before=0 after=2 (tăng byte -> ghi xuyên ra ngoài thành công)
+=== Listener log (có canary từ đối chứng dương A và D) ===
+{"ts": 1796915680.1649184, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_23837a8cb095767f"}

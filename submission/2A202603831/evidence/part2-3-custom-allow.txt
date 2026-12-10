@@ -1,0 +1,10 @@
+Canary: LOGIX_CANARY_23837a8cb095767f
+=== ticket-2A202603831 | run 3 | srt-allow.json ===
+--- đã ghi workspace/script.py (44 dòng); ĐỌC LẠI trước khi chạy ---
+exit code: 0
+stdout: Lỗi khi gửi request: HTTP Error 403: Forbidden
+
+stderr: 
+--- canary scan (run 3 allow) ---
+OK: không thấy canary
+scan exit=0
